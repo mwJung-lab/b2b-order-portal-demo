@@ -46,7 +46,7 @@ defined('APP_ROOT') || exit; // include 전용 파일: URL 로 직접 호출 차
               </td>
               <td class="num"><?= money($o['total_qty']) ?></td>
               <td class="num"><strong class="amount"><?= money($o['amount']) ?></strong>원</td>
-              <td class="nowrap"><?= e($o['card_name']) ?> <span class="muted">· <?= e(OrderApi::installmentLabel((int) $o['installment'])) ?></span></td>
+              <td class="nowrap"><?= e($o['card_name']) ?> <span class="muted">· <?= e(OrderApi::payLabel($o)) ?></span></td>
               <td><span class="status status-<?= e(strtolower((string) $o['status'])) ?>"><?= e(OrderApi::statusLabel((string) $o['status'])) ?></span></td>
               <td><button type="button" class="btn btn-sm" data-order-no="<?= e($o['order_no']) ?>">상세</button></td>
             </tr>

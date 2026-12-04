@@ -31,7 +31,7 @@ header('Cache-Control: no-store');
 
 $out = fopen('php://output', 'wb');
 fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM (엑셀 한글 깨짐 방지)
-fputcsv($out, ['주문번호', '주문일시', '상태', '결제카드', '할부', '공급처', '상품명', '단가', '수량', '금액', '주문 결제금액'], ',', '"', '');
+fputcsv($out, ['주문번호', '주문일시', '상태', '결제카드', '결제방식', '공급처', '상품명', '단가', '수량', '금액', '주문 결제금액'], ',', '"', '');
 
 $rows   = 0;
 $result = $first;
@@ -45,7 +45,7 @@ while (true) {
                 $o['ordered_at'],
                 OrderApi::statusLabel((string) $o['status']),
                 $o['card_name'],
-                OrderApi::installmentLabel((int) $o['installment']),
+                OrderApi::payLabel($o),
                 $item['vendor_name'],
                 $item['name'],
                 (int) $item['unit_price'],

@@ -32,6 +32,9 @@ const REQUIRED_DOCS     = ['BIZ_REG', 'BANKBOOK'];        // 승인에 필요한
 const DOC_TYPES         = ['BIZ_REG', 'BANKBOOK', 'ETC'];
 const FILE_MAX_BYTES    = 5 * 1024 * 1024;
 const FILE_MAX_COUNT    = 10;
+const SPLIT_COUNTS      = [2, 3];      // 분할 횟수
+const SPLIT_MIN_AMOUNT  = 10000;       // 회차별 최소 금액
+const CARD_DEFAULT_LIMIT = 3000000;    // 승인한도 정보가 없는 카드의 1회 승인한도
 const FILE_MIMES        = ['application/pdf', 'image/png', 'image/jpeg'];
 
 header('Content-Type: application/json; charset=utf-8');
@@ -75,6 +78,7 @@ match (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH)) {
     '/v1/suppliers/files/add'    => supplier_files_add($body),
     '/v1/suppliers/files/get'    => supplier_files_get($body),
     '/v1/suppliers/files/remove' => supplier_files_remove($body),
+    '/v1/payments/options' => payments_options($body),
     '/v1/payments/basket' => payments_basket($body),
     '/v1/orders/search'   => orders_search($body),
     '/v1/orders/detail'   => orders_detail($body),
@@ -456,7 +460,14 @@ function public_card(array $card): array
         'masked_no'     => $card['masked_no'],
         'expiry'        => $card['expiry'] ?? '',
         'registered_at' => $card['registered_at'] ?? '',
+        'approval_limit' => card_limit($card),
     ];
+}
+
+/** 카드 1회 승인한도 (카드사가 정한 한 번에 승인할 수 있는 최대 금액) */
+function card_limit(array $card): int
+{
+    return (int) ($card['approval_limit'] ?? CARD_DEFAULT_LIMIT);
 }
 
 function luhn_ok(string $digits): bool
@@ -536,6 +547,86 @@ function cards_remove(array $body): never
     ok(array_map('public_card', $left));
 }
 
+/** 계정의 결제 계약 유형 — 백엔드 데이터 기준 (SPLIT: 일반+분할, CARD: 일반만) */
+function pay_contract(string $userId): string
+{
+    foreach (load_data('users') as $user) {
+        if ($user['user_id'] === $userId) {
+            return ($user['pay_contract'] ?? '') === 'SPLIT' ? 'SPLIT' : 'CARD';
+        }
+    }
+
+    return 'CARD';
+}
+
+function payments_options(array $body): never
+{
+    $contract = pay_contract(user_id($body));
+
+    ok([
+        'contract'         => $contract,
+        'split_counts'     => $contract === 'SPLIT' ? SPLIT_COUNTS : [],
+        'split_min_amount' => SPLIT_MIN_AMOUNT,
+    ]);
+}
+
+/** 분할 금액 규칙 (BFF 의 SplitPayment 와 같은 규칙을 백엔드에서 독립적으로 확인) */
+function split_error(int $total, mixed $splits): string
+{
+    if (!is_array($splits) || !array_is_list($splits) || !in_array(count($splits), SPLIT_COUNTS, true)) {
+        return '분할 횟수가 올바르지 않습니다.';
+    }
+    foreach ($splits as $value) {
+        if (filter_var($value, FILTER_VALIDATE_INT) === false || (int) $value < SPLIT_MIN_AMOUNT) {
+            return sprintf('회차별 금액은 %s원 이상이어야 합니다.', number_format(SPLIT_MIN_AMOUNT));
+        }
+    }
+    $amounts = array_map('intval', $splits);
+    if (array_sum($amounts) !== $total) {
+        return '분할 금액의 합계가 결제 금액과 다릅니다.';
+    }
+    if (count(array_unique($amounts)) !== count($amounts)) {
+        return '회차별 금액은 서로 달라야 합니다.';
+    }
+
+    return '';
+}
+
+/**
+ * 카드 승인 1건 (PG 승인 API 흉내)
+ * @return array{0: bool, 1: string} [성공 여부, 승인번호 또는 실패 사유]
+ */
+function card_approve(array $card, int $amount, int $seq, bool $isSplit): array
+{
+    if (!empty($card['test_fail'])) {
+        return [false, '카드 한도가 초과되었습니다. (테스트 카드)'];
+    }
+    if ($isSplit && (int) ($card['test_fail_on_seq'] ?? 0) === $seq) {
+        return [false, "카드사 응답 오류입니다. (테스트: {$seq}회차 승인 실패 카드)"];
+    }
+    if ($amount > card_limit($card)) {
+        return [false, sprintf('카드 1회 승인한도(%s원)를 초과했습니다.', number_format(card_limit($card)))];
+    }
+
+    return [true, 'AP' . date('ymdHis') . random_int(1000, 9999)];
+}
+
+/** 승인 취소 (보상 처리). 취소 이력은 storage/card_cancels.json 에서 확인할 수 있다 */
+function card_cancel(string $userId, string $idempotencyKey, array $approval): void
+{
+    $cancels   = store_read('card_cancels');
+    $cancels[] = [
+        'user_id'         => $userId,
+        'idempotency_key' => $idempotencyKey,
+        'seq'             => $approval['seq'],
+        'amount'          => $approval['amount'],
+        'approval_no'     => $approval['approval_no'],
+        'canceled_at'     => date('Y-m-d H:i:s'),
+        'reason'          => '분할결제 후속 회차 승인 실패',
+    ];
+    store_write('card_cancels', $cancels);
+}
+
 function payments_basket(array $body): never
 {
     $userId      = user_id($body);
@@ -566,9 +657,6 @@ function payments_basket(array $body): never
     if ($card === null) {
         fail('E404', '등록되지 않은 카드입니다.', 404);
     }
-    if (!empty($card['test_fail'])) {
-        fail('E402', '카드 한도가 초과되었습니다. (테스트 카드)', 402);
-    }
 
     $basket = basket_view($userId);
     if ($basket['items'] === []) {
@@ -578,10 +666,55 @@ function payments_basket(array $body): never
         fail('E409', '결제 금액이 장바구니 금액과 다릅니다.', 409);
     }
 
+    // 결제 방식 검증 — BFF 가 검증했더라도 백엔드는 계약 유형과 분할 규칙을 다시 확인한다
+    $mode   = (string) ($body['pay_mode'] ?? 'NORMAL');
+    $splits = $body['splits'] ?? [];
+    if (!in_array($mode, ['NORMAL', 'SPLIT'], true)) {
+        fail('E422', '결제 방식이 올바르지 않습니다.', 422);
+    }
+    if ($mode === 'SPLIT') {
+        if (pay_contract($userId) !== 'SPLIT') {
+            fail('E403', '분할결제를 사용할 수 없는 계약입니다.', 403);
+        }
+        if ($installment !== 0) {
+            fail('E422', '분할결제는 회차별 일시불로만 결제됩니다.', 422);
+        }
+        if (($error = split_error($amount, $splits)) !== '') {
+            fail('E422', $error, 422);
+        }
+        $splits = array_map('intval', $splits);
+    } else {
+        $splits = [$amount]; // 일반결제 = 1회 승인
+    }
+
+    // 회차별 승인. 하나라도 실패하면 앞서 승인된 회차를 모두 취소한다 (일부만 결제된 주문을 남기지 않음)
+    $approved = [];
+    foreach ($splits as $i => $splitAmount) {
+        $seq = $i + 1;
+        [$okApproval, $value] = card_approve($card, $splitAmount, $seq, $mode === 'SPLIT');
+
+        if (!$okApproval) {
+            foreach ($approved as $a) {
+                card_cancel($userId, $key, $a);
+            }
+            if ($mode === 'SPLIT') {
+                $message = sprintf('%d회차 승인에 실패했습니다. %s', $seq, $value)
+                    . ($approved !== [] ? sprintf(' 앞서 승인된 %d건은 모두 취소했습니다.', count($approved)) : '');
+            } else {
+                $message = $value . (pay_contract($userId) === 'SPLIT' && $amount > card_limit($card) ? ' 분할결제를 이용해 주세요.' : '');
+            }
+            fail('E402', $message, 402);
+        }
+
+        $approved[] = ['seq' => $seq, 'amount' => $splitAmount, 'approval_no' => $value];
+    }
+
     $result = [
         'order_no'    => 'ORD' . date('YmdHis') . random_int(100, 999),
         'amount'      => $amount,
         'installment' => $installment,
+        'pay_mode'    => $mode,
+        'splits'      => $mode === 'SPLIT' ? $approved : [],
         'card_name'   => $card['card_name'],
         'paid_at'     => date('Y-m-d H:i:s'),
     ];
@@ -608,6 +741,8 @@ function order_from_payment(array $result, array $items): array
         'status'      => 'PAID',
         'card_name'   => $result['card_name'],
         'installment' => $result['installment'],
+        'pay_mode'    => $result['pay_mode'] ?? 'NORMAL',
+        'splits'      => $result['splits'] ?? [],
         'amount'      => $result['amount'],
         'items'       => $items,
     ];
@@ -735,6 +870,8 @@ function orders_search(array $body): never
             'status'          => $o['status'],
             'card_name'       => $o['card_name'],
             'installment'     => $o['installment'],
+            'pay_mode'        => $o['pay_mode'] ?? 'NORMAL',
+            'split_count'     => count($o['splits'] ?? []),
             'amount'          => $o['amount'],
             'item_count'      => count($o['items']),
             'total_qty'       => array_sum(array_column($o['items'], 'qty')),

@@ -6,7 +6,8 @@
     "name": "김데모",
     "company_name": "데모상사",
     "biz_no": "000-00-00001",
-    "balance": 1250000
+    "balance": 1250000,
+    "pay_contract": "SPLIT"
   },
   {
     "user_id": "U0002",
@@ -15,6 +16,7 @@
     "name": "이샘플",
     "company_name": "샘플유통",
     "biz_no": "000-00-00002",
-    "balance": 380000
+    "balance": 380000,
+    "pay_contract": "CARD"
   }
 ]

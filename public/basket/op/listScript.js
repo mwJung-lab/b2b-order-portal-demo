@@ -117,6 +117,7 @@
       cards: payData.cards,
       installments: payData.installments,
       installmentMinAmount: payData.installment_min_amount,
+      split: payData.split,
       onPay: (selection) => App.post('/basket/op/payExec.php', { ...selection, amount }),
       onDone: () => App.setCartCount(0),
     });

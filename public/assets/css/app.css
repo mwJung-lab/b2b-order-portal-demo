@@ -167,6 +167,26 @@ input:focus, select:focus, .btn:focus-visible { outline: 2px solid rgba(47, 75, 
 .card-name { font-weight: 600; }
 .card-no { font-size: 13px; color: var(--c-muted); font-variant-numeric: tabular-nums; }
 .modal-error { color: var(--c-danger); font-size: 14px; background: #fdeeee; padding: 10px 12px; border-radius: 8px; }
+.modal .modal-body { max-height: calc(100vh - 170px); overflow-y: auto; }
+/* 결제 방식 탭 · 분할결제 */
+.pay-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--c-bg); border-radius: 10px; margin-bottom: 14px; }
+.pay-tab { border: 0; background: transparent; padding: 8px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--c-muted); cursor: pointer; }
+.pay-tab.is-active { background: #fff; color: var(--c-primary); box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+.split-box { margin-bottom: 14px; }
+.split-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.split-head .split-count { flex: 0 0 120px; margin-bottom: 10px; }
+.split-head .btn { margin-bottom: 10px; }
+.split-rows { display: flex; flex-direction: column; gap: 6px; }
+.split-row { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--c-line); border-radius: 10px; }
+.split-row input { width: 100%; text-align: right; font-variant-numeric: tabular-nums; }
+.split-row.is-last { background: var(--c-bg); }
+.split-row.is-error { border-color: var(--c-danger); background: #fdf3f3; }
+.split-seq { font-size: 13px; font-weight: 600; color: var(--c-muted); }
+.split-remain { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; padding: 6px 0; }
+.split-unit { font-size: 13px; color: var(--c-muted); }
+.split-status { font-size: 13px; margin-top: 8px; min-height: 1em; }
+.split-status.is-error { color: var(--c-danger); }
+.split-status.is-ok { color: var(--c-success); font-weight: 600; }
 .done-icon { width: 56px; height: 56px; margin: 4px auto 12px; border-radius: 50%; background: #e3f6ec; color: var(--c-success); font-size: 28px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
 .done-title { text-align: center; font-size: 18px; font-weight: 700; margin-bottom: 18px; }
 .done-info { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; padding: 14px 16px; background: var(--c-bg); border-radius: 10px; font-size: 14px; }

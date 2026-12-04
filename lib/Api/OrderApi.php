@@ -140,4 +140,16 @@ final class OrderApi
     {
         return $months === 0 ? '일시불' : "{$months}개월";
     }
+
+    /** 결제 방식 표시: 분할결제면 "N회 분할", 아니면 할부 표시 */
+    public static function payLabel(array $order): string
+    {
+        if (($order['pay_mode'] ?? '') === 'SPLIT') {
+            $count = (int) ($order['split_count'] ?? count($order['splits'] ?? []));
+
+            return "{$count}회 분할";
+        }
+
+        return self::installmentLabel((int) ($order['installment'] ?? 0));
+    }
 }

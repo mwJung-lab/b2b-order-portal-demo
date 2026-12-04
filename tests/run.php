@@ -341,5 +341,37 @@ test('발주서 업로드 형식 검사: CSV(CP949 포함)·XLSX 허용, 위장 
 array_map('unlink', glob($tmpDir . '/*'));
 rmdir($tmpDir);
 
+echo PHP_EOL . 'SplitPayment' . PHP_EOL;
+
+test('마지막 회차는 남은 금액으로 계산된다', function () {
+    assert_same([120000, 100000, 80000], SplitPayment::withRemainder(300000, [120000, 100000]));
+    assert_same([200000, -50000], SplitPayment::withRemainder(150000, ['200000']), '초과 입력은 음수 잔액 → validate 에서 거부');
+});
+
+test('정상 분할 (2회·3회)', function () {
+    assert_same('', SplitPayment::validate(300000, [120000, 100000, 80000]));
+    assert_same('', SplitPayment::validate(50000, [30000, 20000]));
+});
+
+test('분할 횟수·형식이 맞지 않으면 거부', function () {
+    assert_same(false, SplitPayment::validate(300000, [300000]) === '', '1회');
+    assert_same(false, SplitPayment::validate(300000, [60000, 70000, 80000, 90000]) === '', '4회');
+    assert_same(false, SplitPayment::validate(300000, ['a' => 150000, 'b' => 150001]) === '', '연관 배열');
+    assert_same(false, SplitPayment::validate(300000, '150000,150000') === '', '문자열');
+    assert_same(false, SplitPayment::validate(300000, [150000.5, 149999.5]) === '', '소수');
+});
+
+test('합계 불일치·최소 금액 미만·잔액 0 이하는 거부', function () {
+    assert_same('분할 금액의 합계가 결제 금액과 다릅니다.', SplitPayment::validate(300000, [100000, 100001, 99998]));
+    assert_same(true, str_contains(SplitPayment::validate(300000, [295000, 5000]), '2회차'), '최소 금액 미만 회차를 알려준다');
+    assert_same(false, SplitPayment::validate(300000, SplitPayment::withRemainder(300000, [300000])) === '', '잔액 0');
+    assert_same(false, SplitPayment::validate(15000, [10000, 5000]) === '', '분할 가능 최소 결제금액 미만');
+});
+
+test('회차별 금액이 같으면 거부 (중복 승인 오인 방지)', function () {
+    assert_same('회차별 금액은 서로 달라야 합니다.', SplitPayment::validate(300000, [100000, 100000, 100000]));
+    assert_same('회차별 금액은 서로 달라야 합니다.', SplitPayment::validate(200000, [100000, 100000]));
+});
+
 echo PHP_EOL . "결과: {$passed} passed, {$failed} failed" . PHP_EOL;
 exit($failed === 0 ? 0 : 1);

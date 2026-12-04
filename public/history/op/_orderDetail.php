@@ -9,8 +9,32 @@ defined('APP_ROOT') || exit; // include 전용 파일: URL 로 직접 호출 차
   <dt>주문번호</dt><dd class="mono"><?= e($order['order_no']) ?></dd>
   <dt>주문일시</dt><dd><?= e($order['ordered_at']) ?></dd>
   <dt>상태</dt><dd><span class="status status-<?= e(strtolower((string) $order['status'])) ?>"><?= e(OrderApi::statusLabel((string) $order['status'])) ?></span></dd>
-  <dt>결제수단</dt><dd><?= e($order['card_name']) ?> · <?= e(OrderApi::installmentLabel((int) $order['installment'])) ?></dd>
+  <dt>결제수단</dt><dd><?= e($order['card_name']) ?> · <?= e(OrderApi::payLabel($order)) ?></dd>
 </dl>
+
+<?php if (!empty($order['splits'])): ?>
+  <h3 class="detail-title">분할결제 승인 내역</h3>
+  <div class="table-wrap">
+    <table class="data-table data-table-sm">
+      <thead>
+        <tr>
+          <th scope="col">회차</th>
+          <th scope="col">승인번호</th>
+          <th scope="col" class="num">승인금액</th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php foreach ($order['splits'] as $s): ?>
+          <tr>
+            <td><?= (int) $s['seq'] ?>회차</td>
+            <td class="mono"><?= e((string) $s['approval_no']) ?></td>
+            <td class="num"><?= money((int) $s['amount']) ?></td>
+          </tr>
+        <?php endforeach; ?>
+      </tbody>
+    </table>
+  </div>
+<?php endif; ?>
 
 <h3 class="detail-title">주문 상품</h3>
 <div class="table-wrap">
