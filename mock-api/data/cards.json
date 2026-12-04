@@ -1,0 +1,10 @@
+{
+  "U0001": [
+    { "card_id": "C001", "card_name": "데모 법인카드", "masked_no": "1111-****-****-1111", "expiry": "08/29", "registered_at": "2026-03-02 10:12:00" },
+    { "card_id": "C002", "card_name": "데모 체크카드", "masked_no": "2222-****-****-2222", "expiry": "11/27", "registered_at": "2026-05-19 15:40:00" },
+    { "card_id": "C999", "card_name": "한도초과 테스트카드", "masked_no": "9999-****-****-9999", "expiry": "12/30", "registered_at": "2026-05-19 15:41:00", "test_fail": true }
+  ],
+  "U0002": [
+    { "card_id": "C003", "card_name": "샘플 법인카드", "masked_no": "3333-****-****-3333", "expiry": "04/28", "registered_at": "2026-07-01 09:00:00" }
+  ]
+}

@@ -1,0 +1,7 @@
+[
+  { "bank_code": "088", "account_no": "110123456789", "holder": "주식회사 한빛상사" },
+  { "bank_code": "004", "account_no": "12345601234567", "holder": "(주)누리유통" },
+  { "bank_code": "020", "account_no": "1002345678901", "holder": "다온페이 주식회사" },
+  { "bank_code": "081", "account_no": "35791011121314", "holder": "김대표" },
+  { "bank_code": "011", "account_no": "3020000123451", "holder": "홍길동" }
+]

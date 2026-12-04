@@ -1,0 +1,20 @@
+# 비밀값
+.env
+
+# 본인용 포트폴리오 메모 (공개 저장소에 올리지 않음)
+docs/portfolio-notes.md
+
+# 런타임 데이터
+logs/*
+!logs/.gitkeep
+mock-api/storage/*
+!mock-api/storage/.gitkeep
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+Thumbs.db
+.DS_Store
+
+vendor/

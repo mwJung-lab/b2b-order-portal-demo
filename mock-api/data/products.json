@@ -1,0 +1,18 @@
+[
+  { "product_id": "P001", "vendor_id": "V01", "name": "한빛 모바일상품권 1만원권", "category": "상품권", "unit_price": 9700, "list_price": 10000, "in_stock": true, "tag": "BEST" },
+  { "product_id": "P002", "vendor_id": "V01", "name": "한빛 모바일상품권 3만원권", "category": "상품권", "unit_price": 29100, "list_price": 30000, "in_stock": true, "tag": "" },
+  { "product_id": "P003", "vendor_id": "V01", "name": "한빛 모바일상품권 5만원권", "category": "상품권", "unit_price": 48500, "list_price": 50000, "in_stock": true, "tag": "" },
+  { "product_id": "P004", "vendor_id": "V01", "name": "한빛 지류상품권 10만원권", "category": "상품권", "unit_price": 97000, "list_price": 100000, "in_stock": false, "tag": "" },
+  { "product_id": "P005", "vendor_id": "V02", "name": "누리 커피 교환권", "category": "모바일쿠폰", "unit_price": 4300, "list_price": 4500, "in_stock": true, "tag": "인기" },
+  { "product_id": "P006", "vendor_id": "V02", "name": "누리 케이크 교환권", "category": "모바일쿠폰", "unit_price": 27500, "list_price": 29000, "in_stock": true, "tag": "" },
+  { "product_id": "P007", "vendor_id": "V02", "name": "누리 편의점 5천원권", "category": "모바일쿠폰", "unit_price": 4850, "list_price": 5000, "in_stock": true, "tag": "" },
+  { "product_id": "P008", "vendor_id": "V02", "name": "누리 편의점 1만원권", "category": "모바일쿠폰", "unit_price": 9700, "list_price": 10000, "in_stock": true, "tag": "" },
+  { "product_id": "P009", "vendor_id": "V02", "name": "누리 영화 관람권", "category": "모바일쿠폰", "unit_price": 12000, "list_price": 14000, "in_stock": true, "tag": "할인" },
+  { "product_id": "P010", "vendor_id": "V03", "name": "다온 선불카드 3만원", "category": "선불카드", "unit_price": 30000, "list_price": 30000, "in_stock": true, "tag": "" },
+  { "product_id": "P011", "vendor_id": "V03", "name": "다온 선불카드 5만원", "category": "선불카드", "unit_price": 50000, "list_price": 50000, "in_stock": true, "tag": "" },
+  { "product_id": "P012", "vendor_id": "V03", "name": "다온 선불카드 10만원", "category": "선불카드", "unit_price": 100000, "list_price": 100000, "in_stock": true, "tag": "NEW" },
+  { "product_id": "P013", "vendor_id": "V03", "name": "다온 포인트 충전권 1만P", "category": "포인트", "unit_price": 9800, "list_price": 10000, "in_stock": true, "tag": "" },
+  { "product_id": "P014", "vendor_id": "V03", "name": "다온 포인트 충전권 5만P", "category": "포인트", "unit_price": 49000, "list_price": 50000, "in_stock": false, "tag": "" },
+  { "product_id": "P015", "vendor_id": "V01", "name": "한빛 외식 상품권 2만원권", "category": "상품권", "unit_price": 19200, "list_price": 20000, "in_stock": true, "tag": "" },
+  { "product_id": "P016", "vendor_id": "V02", "name": "누리 도서 교환권 1만원", "category": "모바일쿠폰", "unit_price": 9500, "list_price": 10000, "in_stock": true, "tag": "" }
+]
