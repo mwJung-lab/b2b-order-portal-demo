@@ -176,6 +176,7 @@ echo PHP_EOL . 'SupplierApi' . PHP_EOL;
 
 test('사업자등록번호 검증번호', function () {
     assert_same(true, SupplierApi::isBizNo('1111111119'));
+    assert_same(false, SupplierApi::isBizNo('1111111111'), '반복 숫자라도 검증번호가 맞아야 통과');
     assert_same(false, SupplierApi::isBizNo('1234567890'), '마지막 자리 불일치');
     assert_same(false, SupplierApi::isBizNo('111-11-11119'), '하이픈은 validate 에서 제거한 뒤 검사');
 });
